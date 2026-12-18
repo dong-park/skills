@@ -1,0 +1,64 @@
+{
+  "doc": "examples/good.md",
+  "author": "writer-a",
+  "verifier": {
+    "id": "verifier-b",
+    "wroteDoc": false,
+    "usedAuthorNotes": false,
+    "sawAuthorScore": false,
+    "sources": [
+      { "kind": "notion", "ref": "쿠폰 기획서 v1 (가상)" },
+      { "kind": "slack", "ref": "#coupon 2025-03-02 스레드 (가상)" },
+      { "kind": "git", "ref": "coupon 리포 a1b2c3d, jobs/expire_coupons.py, coupon/policy.py (가상)" }
+    ]
+  },
+  "scores": {
+    "accuracy": {
+      "score": 25,
+      "reason": "유효기간 표의 세 줄, cron 식, 함수 경로, 시험 이름을 원자료와 대조해 모두 맞았다."
+    },
+    "context": {
+      "score": 17,
+      "reason": "14일→30일 변경과 신규 발급분만 바꾼 사실을 시점별로 적었다.",
+      "fix": "기존 발급분을 14일로 둔 까닭은 근거가 없어 질문으로만 남았다. 답을 받으면 결정 배경에 넣는다."
+    },
+    "operable": {
+      "score": 24,
+      "reason": "호출 흐름, 바꿀 상수, 시험, 중단과 재실행 방법이 있어 후임이 상수를 바꾸고 시험까지 돌릴 수 있다.",
+      "fix": "배치 설정을 바꾸는 화면이나 명령의 위치를 한 줄 더 적는다."
+    },
+    "exceptions": {
+      "score": 14,
+      "reason": "2025-06-01 시간대 장애와 멱등성을 적었다.",
+      "fix": "알림 발송이 없다는 점이 과거 문의를 부른 적이 있는지 확인해 적는다."
+    },
+    "readability": {
+      "score": 14,
+      "reason": "한 줄 요약, 표, 바꿀 곳 절로 찾고 싶은 대목에 바로 간다.",
+      "fix": "근거 열에 원자료로 가는 링크를 단다."
+    }
+  },
+  "claims": [
+    { "text": "2025-04-15 이후 발급분은 30일", "status": "확인", "evidence": "git a1b2c3d coupon/policy.py" },
+    { "text": "그 전 발급분은 14일", "status": "확인", "evidence": "git a1b2c3d EXPIRY_DAYS_LEGACY = 14" },
+    { "text": "cron 0 18 * * * UTC = 03:00 KST", "status": "확인", "evidence": "배치 설정 파일" },
+    { "text": "재실행해도 결과가 같다(멱등)", "status": "확인", "evidence": "expire_before 가 status='ACTIVE' 만 바꾼다" },
+    {
+      "text": "기존 발급분을 14일로 둔 것은 의도다",
+      "status": "미확인",
+      "question": "기존 발급분을 14일로 둔 것이 의도인가? (기획 담당)"
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "쿠폰 유효기간",
+      "sources": [
+        { "kind": "notion", "at": "2025-01-10", "scope": "모든 쿠폰", "says": "14일" },
+        { "kind": "slack", "at": "2025-03-02", "scope": "모든 쿠폰(제안)", "says": "전부 30일로" },
+        { "kind": "git", "at": "2025-04-15", "scope": "2025-04-15 이후 발급분", "says": "EXPIRY_DAYS_NEW = 30, 기존 14 유지" }
+      ],
+      "current": "git 2025-04-15: 신규 발급분 30일, 기존 발급분 14일",
+      "docHandling": "구분"
+    }
+  ]
+}

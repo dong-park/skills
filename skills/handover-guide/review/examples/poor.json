@@ -1,0 +1,71 @@
+{
+  "doc": "examples/poor.md",
+  "author": "writer-a",
+  "verifier": {
+    "id": "verifier-b",
+    "wroteDoc": false,
+    "usedAuthorNotes": false,
+    "sawAuthorScore": false,
+    "sources": [
+      { "kind": "notion", "ref": "쿠폰 기획서 v1 (가상)" },
+      { "kind": "slack", "ref": "#coupon 2025-03-02 스레드 (가상)" },
+      { "kind": "git", "ref": "coupon 리포 a1b2c3d, jobs/expire_coupons.py (가상)" }
+    ]
+  },
+  "scores": {
+    "accuracy": {
+      "score": 8,
+      "reason": "\"유효기간은 14일\"은 2025-04-15 이후 발급분(30일)에 틀리다. 나머지 문장은 너무 넓어 맞고 틀림을 따질 수 없다.",
+      "fix": "유효기간을 발급 시점별로 나눠 적고 각 근거 커밋을 단다."
+    },
+    "context": {
+      "score": 3,
+      "reason": "왜 14일에서 30일로 바뀌었는지, 기존 발급분을 왜 그대로 두었는지가 없다.",
+      "fix": "슬랙 2025-03-02 논의와 커밋 a1b2c3d의 결정 배경을 적는다."
+    },
+    "operable": {
+      "score": 5,
+      "reason": "\"로그를 확인하고 문의한다\"뿐이다. 파일, 함수, 실행 시각, 멈추는 법이 없어 후임이 손댈 곳을 못 찾는다.",
+      "fix": "호출 흐름(cron → run → expire_before), 바꿀 상수, 시험 파일, 중단·재실행 방법을 적는다."
+    },
+    "exceptions": {
+      "score": 0,
+      "reason": "\"특별히 신경 쓸 부분은 없다\"고 했지만 2025-06-01 cron 시간대 장애가 있었다.",
+      "fix": "UTC/KST 장애와 재실행 멱등성을 적는다."
+    },
+    "readability": {
+      "score": 7,
+      "reason": "짧아서 금방 읽히지만 링크가 이름뿐이라 원자료로 갈 수 없다.",
+      "fix": "참고 자료를 실제로 열리는 위치(문서 제목·커밋·파일 경로)로 바꾼다."
+    }
+  },
+  "claims": [
+    {
+      "text": "쿠폰 유효기간은 14일이다.",
+      "status": "오류",
+      "evidence": "git a1b2c3d: 2025-04-15 이후 발급분은 EXPIRY_DAYS_NEW = 30"
+    },
+    {
+      "text": "배치는 매일 돈다.",
+      "status": "확인",
+      "evidence": "cron 0 18 * * * (UTC)"
+    },
+    {
+      "text": "특별히 신경 쓸 부분은 없다.",
+      "status": "미확인",
+      "question": "작성자가 2025-06-01 장애를 알고도 뺀 것인가, 몰랐던 것인가?"
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "쿠폰 유효기간",
+      "sources": [
+        { "kind": "notion", "at": "2025-01-10", "scope": "모든 쿠폰", "says": "14일" },
+        { "kind": "slack", "at": "2025-03-02", "scope": "모든 쿠폰(제안)", "says": "전부 30일로" },
+        { "kind": "git", "at": "2025-04-15", "scope": "2025-04-15 이후 발급분", "says": "EXPIRY_DAYS_NEW = 30, 기존 14 유지" }
+      ],
+      "current": "git 2025-04-15: 신규 발급분 30일, 기존 발급분 14일",
+      "docHandling": "과거를 현행으로"
+    }
+  ]
+}
