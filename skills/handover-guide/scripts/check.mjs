@@ -36,8 +36,12 @@ export function check(text) {
   const sections = new Map();
   let current = null;
   let fenced = false;
+  let comment = false;
   lines.forEach((raw, i) => {
     const line = raw.trimEnd();
+    // HTML 주석은 템플릿 안내라 주장으로 보지 않는다.
+    if (comment) { if (line.includes("-->")) comment = false; return; }
+    if (/^\s*<!--/.test(line)) { if (!line.includes("-->")) comment = true; return; }
     if (/^\s*```/.test(line)) { fenced = !fenced; return; }
     if (fenced) return;
     const h = /^##\s+(.+?)\s*$/.exec(line);

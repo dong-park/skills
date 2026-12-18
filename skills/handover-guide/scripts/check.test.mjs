@@ -111,6 +111,11 @@ test("위치를 못 찾은 수정 지점은 [질문]이면 백틱 없이 둔다"
   assert.deepEqual(errorsOf(text), []);
 });
 
+test("HTML 주석 안 줄은 꼬리표를 요구하지 않는다", () => {
+  const text = DEV.replace("## 호출 흐름\n", "## 호출 흐름\n<!-- 안내\n개발: ## 호출 흐름\n-->\n<!-- 한 줄 주석 -->\n");
+  assert.deepEqual(errorsOf(text), []);
+});
+
 test("코드 블록 안 줄은 꼬리표를 요구하지 않는다", () => {
   const text = DEV.replace(
     "## 호출 흐름\n",
