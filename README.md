@@ -29,6 +29,19 @@ npx skills add dong-park/skills -g
 | `work-board` | GitHub 보드에 주간 계획과 문서 항목을 쓴다 |
 | `worktree` | `~/worktrees/` 아래에 git 워크트리를 만든다 |
 
+## 규칙
+
+`rules/`에는 에이전트 공통 지침이 있다. 스킬이 아니라 시스템 지침으로 붙인다.
+
+| 파일 | 내용 |
+|---|---|
+| `rules/AGENTS.md` | 전역 작업 원칙 |
+| `rules/planning.md` | 계획 규칙 |
+| `rules/verification.md` | 구현·검증 규칙 |
+| `rules/easy.md` | 문장 규칙 |
+
+붙이는 법은 에이전트마다 다르다. 예를 들어 Claude Code는 `~/.claude/rules/`에 링크하고 `~/.claude/CLAUDE.md`에서 부른다. pi는 `~/.pi/agent/APPEND_SYSTEM.md`에 합쳐 넣는다.
+
 ## 요구 사항
 
 - Node.js 22.20 이상 (`npx skills`용)
