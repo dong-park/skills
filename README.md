@@ -1,5 +1,8 @@
 # skills
 
+> **이 저장소는 보관됐다.** 스킬, 규칙, pi 확장은 [dong-park/dotagents](https://github.com/dong-park/dotagents)로 옮겼다.
+> 스킬만 받으려면 `npx skills add dong-park/dotagents -g`를 쓴다.
+
 내가 쓰는 에이전트 스킬 모음이다.
 
 ## 설치
