@@ -125,6 +125,10 @@ test("작성자가 검증하거나 작성에 관여한 검증자는 무효다", 
   same.verifier.id = same.author;
   assert.equal(judge(same).verdict, "무효");
 
+  const noAuthor = clone(load("good"));
+  delete noAuthor.author;
+  assert.equal(judge(noAuthor).verdict, "무효", "작성자를 모르면 독립성을 확인할 수 없다");
+
   for (const flag of ["wroteDoc", "usedAuthorNotes", "sawAuthorScore"]) {
     const r = clone(load("good"));
     r.verifier[flag] = true;

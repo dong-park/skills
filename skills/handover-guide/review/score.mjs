@@ -24,6 +24,7 @@ export function judge(r) {
 
   // 1. 검증자 독립성
   const v = r.verifier ?? {};
+  if (blank(r.author)) invalid.push("독립성: 작성자가 적혀 있지 않아 검증자와 다른지 확인할 수 없다");
   if (blank(v.id) || v.id === r.author) invalid.push("독립성: 작성자와 다른 검증자가 채점해야 한다");
   if (v.wroteDoc !== false) invalid.push("독립성: 검증자가 문서 작성에 관여했거나 확인되지 않았다");
   if (v.usedAuthorNotes !== false) invalid.push("독립성: 검증자가 작성자의 조사 메모로 원자료를 대신했거나 확인되지 않았다");
