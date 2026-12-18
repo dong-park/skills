@@ -29,6 +29,26 @@ npx skills add dong-park/skills -g
 | `work-board` | GitHub 보드에 주간 계획과 문서 항목을 쓴다 |
 | `worktree` | `~/worktrees/` 아래에 git 워크트리를 만든다 |
 
+## pi 확장
+
+`pi/extensions/`에는 pi용 확장이 있다. `~/.pi/agent/extensions/`에 링크하거나 복사한다. 일부는 `@earendil-works/pi-coding-agent` 패키지가 필요하다.
+
+| 확장 | 하는 일 |
+|---|---|
+| `auto-compact` | 컨텍스트가 기준을 넘으면 턴 끝에 압축한다 |
+| `compact-paste` | 붙인 이미지 경로와 긴 글을 짧게 보여 준다 |
+| `linked-images` | 답에 링크로 적은 로컬 이미지를 답 아래에 띄운다 |
+| `mermaid-view` | mermaid 블록을 그림으로 보여 준다 |
+| `model-fallback` | 모델 한도에 걸리면 역할의 다음 모델로 잇는다 |
+| `plan-graph` | 의존성 그래프 계획을 체크리스트로 그린다 |
+| `provider-limits` | provider 사용 한도를 아래 줄에 띄운다 |
+| `rich-answer` | 제목과 비교 카드를 그려 답을 읽기 좋게 보여 준다 |
+| `task-title` | 터미널 탭 제목에 요청을 띄운다 |
+| `taxi-horse` | 일하는 동안 입력창 위에 택시 미터기 말이 달린다 |
+| `work-hint` | 일하는 동안 입력창 테두리에 띠가 돈다 |
+
+시험은 `node --test pi/test_<이름>.mjs`로 돌린다. `mermaid-view`는 먼저 `npm ci --prefix pi/extensions/mermaid-view`가 필요하다.
+
 ## 규칙
 
 `rules/`에는 에이전트 공통 지침이 있다. 스킬이 아니라 시스템 지침으로 붙인다.
