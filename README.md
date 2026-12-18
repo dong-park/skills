@@ -18,6 +18,7 @@ npx skills add dong-park/skills -g
 | `asis-tobe` | 바뀐 화면을 전후 그림으로 비교해 보여준다 |
 | `ios-sim` | iOS 시뮬레이터를 AXe로 조작하고 화면을 찍는다 |
 | `chief` | 큐와 관제판을 모아 지금 볼 것을 골라 준다 |
+| `handover-guide` | 후임자가 수정 지점과 결정 배경을 찾게 인수인계 문서를 쓴다 |
 | `delegate` | 터미널 블록에 하위 에이전트를 띄워 일을 맡긴다 |
 | `queue` | 리포마다 스펙 큐에 일을 넣고 결과를 확인한다 |
 | `remote-view` | 로컬 결과 파일을 Tailscale 기기에서 열 주소로 내준다 |
