@@ -142,6 +142,27 @@ test("작성자가 검증하거나 작성에 관여한 검증자는 무효다", 
   assert.equal(judge(noSource).verdict, "무효", "원자료를 직접 열지 않은 검증");
 });
 
+test("사실 대조가 없으면 고득점이어도 무효다", () => {
+  const empty = clone(load("good"));
+  empty.claims = [];
+  empty.conflicts = [];
+  const out = judge(empty);
+  assert.equal(out.verdict, "무효", "claims 0건");
+  assert.ok(out.reasons.some((x) => x.includes("사실 대조")));
+
+  const onlyUnknown = clone(load("good"));
+  onlyUnknown.claims = onlyUnknown.claims.filter((c) => c.status === "미확인");
+  assert.equal(judge(onlyUnknown).verdict, "무효", "확인·오류가 하나도 없으면 대조하지 않은 것");
+
+  const noKey = clone(load("good"));
+  delete noKey.conflicts;
+  assert.equal(judge(noKey).verdict, "무효", "충돌을 찾아봤는지 conflicts 키로 남긴다");
+
+  const none = clone(load("good"));
+  none.conflicts = [];
+  assert.equal(judge(none).verdict, "통과", "충돌이 없으면 빈 배열로 통과");
+});
+
 test("확인·오류 사실에는 근거가 있어야 한다", () => {
   const r = clone(load("good"));
   delete r.claims[0].evidence;

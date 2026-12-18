@@ -43,8 +43,11 @@ export function judge(r) {
   });
   const total = items.reduce((t, i) => t + (Number.isInteger(i.score) ? i.score : 0), 0);
 
-  // 3. 사실 대조
+  // 3. 사실 대조: 대조한 사실이 없으면 사실 정확성 점수를 믿을 수 없다.
   const questions = [];
+  if (!Array.isArray(r.claims) || !r.claims.some((c) => c.status === "확인" || c.status === "오류"))
+    invalid.push("사실 대조: 원자료와 맞춰 본 사실(확인·오류)이 한 건도 없다");
+  if (!Array.isArray(r.conflicts)) invalid.push("근거 충돌: 찾아본 결과를 conflicts 로 남겨야 한다 (없으면 빈 배열)");
   for (const c of r.claims ?? []) {
     if (!CLAIM.includes(c.status)) invalid.push(`사실 "${c.text}": 상태는 ${CLAIM.join("·")} 중 하나다`);
     else if (c.status === "미확인") {
