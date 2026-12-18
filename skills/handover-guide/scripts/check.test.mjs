@@ -2,7 +2,9 @@
 // 인수인계 문서 검사기가 유형별 절, 근거 꼬리표, 수정 지점, 결정 상태를 보는지 확인한다.
 // 예시 폴더의 가상 사례가 모두 통과하는지도 본다.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import { mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync } from "node:fs";
 import { dirname, join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
@@ -152,4 +154,22 @@ test("출처 없는 메모에서 만든 문서에는 근거 꼬리표가 없고 
 test("가상 사례의 일반론 문서는 수정 지점 오류로 떨어진다", () => {
   const { errors } = check(read(join(here, "fixtures", "generic.md")));
   assert.ok(errors.some((e) => e.includes("바꿀 때 찾는 곳")), errors.join("\n"));
+});
+
+test("check.mjs 를 심볼릭 링크 경로로 불러도 실제 경로와 같은 출력과 exit 코드를 낸다", () => {
+  const real = realpathSync(fileURLToPath(new URL("./check.mjs", import.meta.url)));
+  const tmp = mkdtempSync(join(tmpdir(), "handover-link-"));
+  const link = join(tmp, "skill");
+  symlinkSync(dirname(dirname(real)), link);
+  try {
+    const arg = realpathSync(fileURLToPath(new URL("./fixtures/generic.md", import.meta.url)));
+    const run = (script) => spawnSync(process.execPath, [script, arg], { encoding: "utf8" });
+    const a = run(real);
+    const b = run(join(link, "scripts/check.mjs"));
+    assert.equal(a.status, 1);
+    assert.ok(a.stdout.length > 0);
+    assert.deepEqual([b.status, b.stdout], [a.status, a.stdout]);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
 });

@@ -1,8 +1,12 @@
 // node --test skills/handover-guide/review/test_score.mjs
 // review.md 의 판정 규칙을 가상 사례로 시험한다.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import { mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync } from "node:fs";
 import test from "node:test";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { ITEMS, PASS_LINE, judge, render } from "./score.mjs";
 
 const load = (name) => JSON.parse(readFileSync(new URL(`./examples/${name}.json`, import.meta.url), "utf8"));
@@ -178,4 +182,22 @@ test("무효는 탈락보다 앞선다", () => {
 test("결과 보고에 판정, 총점, 항목별 근거, 질문이 나온다", () => {
   const text = render(judge(load("good")));
   for (const s of ["통과", "94/100", "사실 정확성", "25/25", "보완할 대목", "확인할 것", "기존 발급분"]) assert.ok(text.includes(s), s);
+});
+
+test("score.mjs 를 심볼릭 링크 경로로 불러도 실제 경로와 같은 출력과 exit 코드를 낸다", () => {
+  const real = realpathSync(fileURLToPath(new URL("./score.mjs", import.meta.url)));
+  const tmp = mkdtempSync(join(tmpdir(), "handover-link-"));
+  const link = join(tmp, "skill");
+  symlinkSync(dirname(dirname(real)), link);
+  try {
+    const arg = realpathSync(fileURLToPath(new URL("./examples/poor.json", import.meta.url)));
+    const run = (script) => spawnSync(process.execPath, [script, arg], { encoding: "utf8" });
+    const a = run(real);
+    const b = run(join(link, "review/score.mjs"));
+    assert.equal(a.status, 1);
+    assert.ok(a.stdout.length > 0);
+    assert.deepEqual([b.status, b.stdout], [a.status, a.stdout]);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
 });

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // 인수인계 문서 검증 채점지(JSON)를 받아 판정한다. 규칙은 ../review.md 다.
 // 쓰기: node score.mjs <채점지.json> [...]
-import { readFileSync } from "node:fs";
+import { readFileSync, realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 export const ITEMS = [
@@ -87,7 +87,16 @@ export function render(o) {
   return lines.join("\n");
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+// 링크 경로(~/.agents/skills 링크, macOS /tmp 등)로 불러도 실행되게 실제 경로로 견준다.
+const isMain = () => {
+  try {
+    return !!process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
+};
+
+if (isMain()) {
   const files = process.argv.slice(2);
   if (!files.length) {
     console.error("쓰기: node score.mjs <채점지.json> [...]");

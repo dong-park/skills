@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // 인수인계 문서의 모양을 검사한다. 내용의 좋고 나쁨은 보지 않는다.
 // 쓰기: node check.mjs <문서.md>   오류가 있으면 exit 1, 경고만 있으면 exit 0.
-import { readFileSync } from "node:fs";
+import { readFileSync, realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 export const TYPES = {
@@ -94,7 +94,16 @@ export function check(text) {
   return { type, errors, warnings };
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+// 링크 경로(~/.agents/skills 링크, macOS /tmp 등)로 불러도 실행되게 실제 경로로 견준다.
+const isMain = () => {
+  try {
+    return !!process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
+};
+
+if (isMain()) {
   const file = process.argv[2];
   if (!file) { console.error("쓰기: node check.mjs <문서.md>"); process.exit(2); }
   const { errors, warnings } = check(readFileSync(file, "utf8"));
